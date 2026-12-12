@@ -3,7 +3,7 @@ import SwiftUI
 struct RobotListView: View {
     @Environment(RobotManager.self) var robotManager
     @Binding var selectedRobotId: UUID?
-    @State private var showAddRobot = false
+    @Binding var showAddRobot: Bool
     @State private var navigateToRobot: RobotConfig?
 
     var body: some View {
@@ -219,7 +219,7 @@ struct StatusBadge: View {
 
 #Preview {
     NavigationStack {
-        RobotListView(selectedRobotId: .constant(nil))
+        RobotListView(selectedRobotId: .constant(nil), showAddRobot: .constant(false))
             .environment(RobotManager())
     }
 }
