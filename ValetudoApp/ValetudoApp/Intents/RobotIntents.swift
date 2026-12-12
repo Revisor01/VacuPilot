@@ -27,11 +27,7 @@ struct RobotQuery: EntityQuery {
     }
 
     private func loadRobots() async -> [RobotEntity] {
-        guard let data = UserDefaults.standard.data(forKey: "valetudo_robots"),
-              let configs = try? JSONDecoder().decode([RobotConfig].self, from: data) else {
-            return []
-        }
-        return configs.map { RobotEntity(id: $0.id, name: $0.name) }
+        RobotConfigStore.robotsForBackgroundCheck().map { RobotEntity(id: $0.id, name: $0.name) }
     }
 }
 
@@ -62,11 +58,7 @@ struct RoomQuery: EntityQuery {
     }
 
     private func loadAllRooms() async -> [RoomEntity] {
-        guard let data = UserDefaults.standard.data(forKey: "valetudo_robots"),
-              let configs = try? JSONDecoder().decode([RobotConfig].self, from: data) else {
-            return []
-        }
-
+        let configs = RobotConfigStore.robotsForBackgroundCheck()
         var allRooms: [RoomEntity] = []
         for config in configs {
             let api = ValetudoAPI(config: config)
@@ -262,11 +254,7 @@ struct GoToLocationIntent: AppIntent {
 
 // MARK: - Helper Functions
 private func getConfig(for robotId: UUID) -> RobotConfig? {
-    guard let data = UserDefaults.standard.data(forKey: "valetudo_robots"),
-          let configs = try? JSONDecoder().decode([RobotConfig].self, from: data) else {
-        return nil
-    }
-    return configs.first { $0.id == robotId }
+    RobotConfigStore.robot(id: robotId)
 }
 
 // MARK: - App Shortcuts Provider
