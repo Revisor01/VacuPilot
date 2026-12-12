@@ -16,13 +16,11 @@ class SupportManager {
     var purchaseError: String?
     var showThankYou = false
 
-    // Support reminder tracking
-    @ObservationIgnored
-    @AppStorage("supportReminderShown") private var reminderShown = false
-    @ObservationIgnored
-    @AppStorage("hasSupported") private var hasSupported = false
-    @ObservationIgnored
-    @AppStorage("appLaunchCount") private var launchCount = 0
+    /// A rating or tip request waiting for a calm moment.
+    var pendingAsk: FeedbackAsks.Ask?
+
+    @ObservationIgnored private var feedback = FeedbackAsks.load(from: .standard)
+    @ObservationIgnored private var launchCounted = false
 
     private init() {}
 
@@ -59,7 +57,8 @@ class SupportManager {
                 switch verification {
                 case .verified(let transaction):
                     await transaction.finish()
-                    hasSupported = true
+                    feedback.supported()
+                    feedback.save(to: .standard)
                     showThankYou = true
                 case .unverified:
                     purchaseError = String(localized: "support.error.unverified")
@@ -76,24 +75,26 @@ class SupportManager {
         }
     }
 
-    // MARK: - Support Reminder
+    // MARK: - Rating and Tip Requests
 
-    func incrementLaunchCount() {
-        launchCount += 1
+    /// Counted once per launch, not again when the root view reappears.
+    func appLaunched() {
+        guard !launchCounted else { return }
+        launchCounted = true
+        appOpened()
     }
 
-    var shouldShowReminder: Bool {
-        // Show after 5 launches, only once, and only if not already supported
-        return launchCount >= 5 && !reminderShown && !hasSupported
+    func appOpened() {
+        feedback.opened()
+        feedback.save(to: .standard)
+        guard pendingAsk == nil else { return }
+        pendingAsk = feedback.due
     }
 
-    func markReminderShown() {
-        reminderShown = true
-    }
-
-    func markAlreadySupported() {
-        hasSupported = true
-        reminderShown = true
+    func asked(_ ask: FeedbackAsks.Ask) {
+        feedback.asked(ask)
+        feedback.save(to: .standard)
+        pendingAsk = nil
     }
 }
 

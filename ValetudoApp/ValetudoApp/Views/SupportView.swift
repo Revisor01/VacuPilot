@@ -2,6 +2,8 @@ import SwiftUI
 import StoreKit
 
 struct SupportView: View {
+    /// Opened by the app itself rather than from the settings.
+    var asking = false
     @Bindable private var supportManager = SupportManager.shared
     @Environment(\.dismiss) private var dismiss
 
@@ -52,6 +54,12 @@ struct SupportView: View {
                         .font(.caption)
                         .foregroundStyle(.tertiary)
                         .padding(.top)
+
+                    if asking {
+                        Button("support.ask.later") { dismiss() }
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
                 }
                 .padding()
             }

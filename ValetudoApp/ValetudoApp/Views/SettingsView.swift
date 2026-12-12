@@ -10,6 +10,53 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             List {
+                // MARK: - Support Section
+                Section {
+                    Button {
+                        showSupport = true
+                    } label: {
+                        HStack(spacing: 16) {
+                            ZStack {
+                                Circle()
+                                    .fill(
+                                        LinearGradient(
+                                            colors: [.pink, .orange],
+                                            startPoint: .topLeading,
+                                            endPoint: .bottomTrailing
+                                        )
+                                    )
+                                    .frame(width: 44, height: 44)
+
+                                Image(systemName: "heart.fill")
+                                    .font(.title2)
+                                    .foregroundStyle(.white)
+                            }
+
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("settings.support.title")
+                                    .font(.headline)
+                                    .foregroundStyle(.primary)
+                                Text("settings.support.subtitle")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+
+                            Spacer()
+
+                            Image(systemName: "chevron.right")
+                                .font(.caption)
+                                .foregroundStyle(.tertiary)
+                        }
+                        .padding(.vertical, 4)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+
+                    Link(destination: Constants.appStoreReviewURL) {
+                        Label(String(localized: "settings.review"), systemImage: "star.bubble")
+                    }
+                }
+
                 // MARK: - Robots Section
                 Section {
                     ForEach(robotManager.robots) { robot in
@@ -84,49 +131,6 @@ struct SettingsView: View {
                     if !notificationService.isAuthorized {
                         Text("settings.notifications_disabled_footer")
                     }
-                }
-
-                // MARK: - Support Section
-                Section {
-                    Button {
-                        showSupport = true
-                    } label: {
-                        HStack(spacing: 16) {
-                            ZStack {
-                                Circle()
-                                    .fill(
-                                        LinearGradient(
-                                            colors: [.pink, .orange],
-                                            startPoint: .topLeading,
-                                            endPoint: .bottomTrailing
-                                        )
-                                    )
-                                    .frame(width: 44, height: 44)
-
-                                Image(systemName: "heart.fill")
-                                    .font(.title2)
-                                    .foregroundStyle(.white)
-                            }
-
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("settings.support.title")
-                                    .font(.headline)
-                                    .foregroundStyle(.primary)
-                                Text("settings.support.subtitle")
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                            }
-
-                            Spacer()
-
-                            Image(systemName: "chevron.right")
-                                .font(.caption)
-                                .foregroundStyle(.tertiary)
-                        }
-                        .padding(.vertical, 4)
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
                 }
 
                 // MARK: - About Section
