@@ -532,6 +532,7 @@ final class MapViewModel {
 
         do {
             try await api.cleanSegments(ids: selectedSegmentIds, iterations: selectedIterations, customOrder: selectedSegmentIds.count > 1)
+            NoticeHistoryStore(robotId: robot.id).noteRoomsStarted(segments.names(for: selectedSegmentIds))
             selectedSegmentIds.removeAll()
             selectedIterations = 1
             await robotManager.refreshRobot(robot.id)

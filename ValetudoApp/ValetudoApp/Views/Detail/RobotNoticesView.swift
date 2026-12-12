@@ -41,26 +41,45 @@ struct RobotNoticesView: View {
     @Environment(\.dismiss) private var dismiss
     // Captured on opening, so the dots on new entries stay while the sheet is open.
     @State private var seenBeforeOpening: Set<String> = []
+    @State private var confirmClearHistory = false
 
     var body: some View {
         NavigationStack {
             List {
                 let notices = viewModel.notices
-                if notices.isEmpty {
+                let history = viewModel.noticeHistory
+                if notices.isEmpty && history.isEmpty {
                     ContentUnavailableView(
                         String(localized: "notices.empty"),
                         systemImage: "checkmark.circle",
                         description: Text(String(localized: "notices.empty.detail"))
                     )
                     .listRowBackground(Color.clear)
+                } else if notices.isEmpty {
+                    Label(String(localized: "notices.empty"), systemImage: "checkmark.circle")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
                 } else {
                     ForEach(notices) { notice in
                         row(for: notice, isNew: !seenBeforeOpening.contains(notice.id))
                     }
                 }
+
+                if !history.isEmpty {
+                    historySection(history)
+                }
             }
             .navigationTitle(String(localized: "notices.title"))
             .navigationBarTitleDisplayMode(.inline)
+            .confirmationDialog(
+                String(localized: "notices.history.clear.question"),
+                isPresented: $confirmClearHistory,
+                titleVisibility: .visible
+            ) {
+                Button(String(localized: "notices.history.clear"), role: .destructive) {
+                    viewModel.clearHistory()
+                }
+            }
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(String(localized: "button.done")) { dismiss() }
@@ -111,6 +130,53 @@ struct RobotNoticesView: View {
         case .consumable, .dockComponent:
             header(notice, isNew: isNew, detail: notice.detail)
         }
+    }
+
+    private func historySection(_ history: [NoticeHistoryEntry]) -> some View {
+        Section {
+            ForEach(history) { entry in
+                historyRow(entry)
+            }
+            .onDelete { offsets in
+                for index in offsets {
+                    viewModel.deleteHistoryEntry(history[index])
+                }
+            }
+        } header: {
+            HStack {
+                Text(String(localized: "notices.history"))
+                Spacer()
+                Button(String(localized: "notices.history.clear"), role: .destructive) {
+                    confirmClearHistory = true
+                }
+                .font(.caption)
+                .textCase(nil)
+            }
+        } footer: {
+            Text(String(localized: "notices.history.footer"))
+        }
+    }
+
+    // History stays grey: it is a record, not something to act on, so it must not compete with open notices.
+    private func historyRow(_ entry: NoticeHistoryEntry) -> some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: entry.icon)
+                .foregroundStyle(.secondary)
+                .frame(width: 24)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(entry.title)
+                    .font(.subheadline)
+                if let detail = entry.detail {
+                    Text(detail)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Text(entry.date.formatted(date: .abbreviated, time: .shortened))
+                    .font(.caption2)
+                    .foregroundStyle(.tertiary)
+            }
+        }
+        .accessibilityElement(children: .combine)
     }
 
     private func header(_ notice: RobotNotice, isNew: Bool, detail: String?) -> some View {

@@ -2,20 +2,18 @@ import Foundation
 
 /// Statuswechsel eines Roboters, der eine Benachrichtigung auslöst.
 enum RobotStateEvent: Equatable {
-    case cleaningComplete(area: Int?)
+    /// `segment`: the whole run was a room cleaning, so the rooms the app started may be named.
+    case cleaningComplete(segment: Bool)
     case stuck
     case error(RobotErrorInfo?)
 }
 
 extension RobotStatus {
-    /// Ereignisse beim Wechsel vom unmittelbar vorherigen Stand auf diesen.
+    /// Festfahren und Fehler beim Wechsel vom unmittelbar vorherigen Stand auf diesen; das Reinigungsende ermittelt `CleaningRun`.
     func stateEvents(since previous: RobotStatus?) -> [RobotStateEvent] {
         guard let prevStatus = previous?.statusValue else { return [] }
         let currentStatus = statusValue ?? ""
         var events: [RobotStateEvent] = []
-        if prevStatus == "cleaning" && (currentStatus == "docked" || currentStatus == "idle") {
-            events.append(.cleaningComplete(area: cleanedArea))
-        }
         if statusFlag == "stuck" && previous?.statusFlag != "stuck" {
             events.append(.stuck)
         }
@@ -23,6 +21,27 @@ extension RobotStatus {
             events.append(.error(robotError))
         }
         return events
+    }
+}
+
+/// A cleaning job from its first "cleaning" status until the robot rests, across returning and recharging.
+struct CleaningRun: Codable, Equatable {
+    var segment: Bool
+
+    /// Next run state for a status; `finished` is set when a run just ended.
+    static func advance(_ run: CleaningRun?, value: String?, flag: String?) -> (run: CleaningRun?, finished: CleaningRun?) {
+        switch value {
+        case "cleaning":
+            let segment = flag == "segment" && (run?.segment ?? true)
+            return (CleaningRun(segment: segment), nil)
+        case "docked", "idle":
+            guard let run else { return (nil, nil) }
+            // Valetudo flags a job that will continue after recharging as resumable.
+            if flag == "resumable" { return (run, nil) }
+            return (nil, run)
+        default:
+            return (run, nil)
+        }
     }
 }
 
@@ -38,6 +57,7 @@ final class RobotStateTracker {
     }
 
     private var last: [UUID: RobotStatus] = [:]
+    private var runs: [UUID: CleaningRun] = [:]
     private var errorMemory: [UUID: ErrorMemory] = [:]
     private var displayed: [UUID: RobotErrorInfo] = [:]
 
@@ -48,6 +68,14 @@ final class RobotStateTracker {
         var events = status.stateEvents(since: previous).filter {
             if case .error = $0 { return false }
             return true
+        }
+        if status.isOnline {
+            // Robots drive home before docking, so the end of a job is not a direct cleaning-to-docked change.
+            let step = CleaningRun.advance(runs[id], value: status.statusValue, flag: status.statusFlag)
+            runs[id] = step.run
+            if let finished = step.finished {
+                events.insert(.cleaningComplete(segment: finished.segment), at: 0)
+            }
         }
 
         guard status.isOnline, status.statusValue == "error" else {
@@ -94,6 +122,7 @@ final class RobotStateTracker {
     /// Vergisst den Stand eines entfernten Roboters.
     func forget(_ id: UUID) {
         last.removeValue(forKey: id)
+        runs.removeValue(forKey: id)
         errorMemory.removeValue(forKey: id)
         displayed.removeValue(forKey: id)
     }

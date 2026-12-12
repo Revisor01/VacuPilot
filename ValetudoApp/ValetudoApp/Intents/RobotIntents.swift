@@ -230,6 +230,7 @@ struct CleanRoomsIntent: AppIntent {
         let api = ValetudoAPI(config: config)
         let segmentIds = rooms.map { $0.id }
         try await api.cleanSegments(ids: segmentIds)
+        NoticeHistoryStore(robotId: config.id).noteRoomsStarted(rooms.map { $0.name })
 
         let roomNames = rooms.map { $0.name }.joined(separator: ", ")
         return .result(dialog: "\(robot.name) reinigt \(roomNames)")

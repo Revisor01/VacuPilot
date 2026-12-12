@@ -22,6 +22,11 @@ struct ConsumableRemaining: Codable {
 // MARK: - Display Helpers
 extension Consumable {
     var displayName: String {
+        Consumable.displayName(type: type, subType: subType)
+    }
+
+    /// Display name from type and subtype alone, for entries kept after the consumable list is gone.
+    static func displayName(type: String, subType: String?) -> String {
         let base = type.localizedConsumableType
         if let sub = subType, sub != "main" && sub != "none" && sub != "all" {
             return "\(base) (\(sub.localizedConsumableSubType))"
