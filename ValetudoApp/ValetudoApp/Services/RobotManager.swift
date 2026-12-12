@@ -12,6 +12,8 @@ class RobotManager {
     var robotErrors: [UUID: RobotErrorInfo] = [:]
     /// Address in use, only for robots with an address away from home.
     var robotEndpoints: [UUID: EndpointSelector.Endpoint] = [:]
+    /// What the app announced per robot, newest first, for the bell's history.
+    var noticeHistory: [UUID: [NoticeHistoryEntry]] = [:]
 
     // MARK: - Active Robot
     var activeRobotId: UUID? {
@@ -70,6 +72,7 @@ class RobotManager {
 
     init() {
         loadRobots()
+        reloadNoticeHistory()
         startRefreshing()
         watchNetworkChanges()
         notificationService.setupCategories()
@@ -151,6 +154,48 @@ class RobotManager {
         MapCacheService.shared.deleteCache(for: id)
         SkippedUpdateStore(robotId: id).clear()
         NoticeSeenStore(robotId: id).clear()
+        NoticeHistoryStore(robotId: id).forget()
+        noticeHistory.removeValue(forKey: id)
+    }
+
+    // MARK: - Notice History
+
+    /// Reads the history again, e.g. after the background check added entries.
+    func reloadNoticeHistory() {
+        for robot in robots {
+            let entries = NoticeHistoryStore(robotId: robot.id).entries()
+            if noticeHistory[robot.id] != entries {
+                noticeHistory[robot.id] = entries
+            }
+        }
+    }
+
+    func deleteHistoryEntry(_ entryId: UUID, for robotId: UUID) {
+        let store = NoticeHistoryStore(robotId: robotId)
+        store.remove(id: entryId)
+        noticeHistory[robotId] = store.entries()
+    }
+
+    func clearHistory(for robotId: UUID) {
+        NoticeHistoryStore(robotId: robotId).clear()
+        noticeHistory[robotId] = []
+    }
+
+    @discardableResult
+    private func recordHistory(_ entry: NoticeHistoryEntry, for robotId: UUID) -> Bool {
+        let store = NoticeHistoryStore(robotId: robotId)
+        let isNew = store.record(entry)
+        let entries = store.entries()
+        if noticeHistory[robotId] != entries {
+            noticeHistory[robotId] = entries
+        }
+        return isNew
+    }
+
+    private func noteCleaningIfNeeded(_ status: RobotStatus, for id: UUID) {
+        if status.statusValue == "cleaning" {
+            NoticeHistoryStore(robotId: id).noteCleaning()
+        }
     }
 
     func getAPI(for id: UUID) -> ValetudoAPI? {
@@ -279,9 +324,10 @@ class RobotManager {
             // Erfolgreicher Poll — Fehlerzähler zurücksetzen
             consecutiveFailures[id] = 0
 
+            noteCleaningIfNeeded(newStatus, for: id)
             notifyStateEvents(stateTracker.apply(newStatus, for: id), robotId: id, robotName: robotName)
             updateDisplayedError(for: id)
-            checkDockComponents(robotName: robotName, previous: robotStates[id], current: newStatus)
+            checkDockComponents(robotId: id, robotName: robotName, previous: robotStates[id], current: newStatus)
 
             if robotStates[id] != newStatus {
                 robotStates[id] = newStatus
@@ -322,9 +368,10 @@ class RobotManager {
             info: existingInfo
         )
         let robotName = getRobotName(for: id)
+        noteCleaningIfNeeded(newStatus, for: id)
         notifyStateEvents(stateTracker.apply(newStatus, for: id), robotId: id, robotName: robotName)
         updateDisplayedError(for: id)
-        checkDockComponents(robotName: robotName, previous: robotStates[id], current: newStatus)
+        checkDockComponents(robotId: id, robotName: robotName, previous: robotStates[id], current: newStatus)
         if robotStates[id] != newStatus {
             robotStates[id] = newStatus
         }
@@ -365,18 +412,35 @@ class RobotManager {
     private func notifyStateEvents(_ events: [RobotStateEvent], robotId: UUID, robotName: String) {
         for event in events {
             switch event {
-            case .cleaningComplete(let area):
-                notificationService.notifyCleaningComplete(robotName: robotName, area: area)
+            case .cleaningComplete(let segment):
+                finishCleaning(robotId: robotId, robotName: robotName, segment: segment)
             case .stuck:
+                recordHistory(NoticeHistoryEntry(kind: .stuck), for: robotId)
                 notificationService.notifyRobotStuck(robotName: robotName)
             case .error(let error):
+                recordHistory(NoticeHistoryEntry(kind: .error, error: error), for: robotId)
                 notificationService.notifyRobotError(robotId: robotId, robotName: robotName, error: error)
             }
         }
     }
 
-    private func checkDockComponents(robotName: String, previous: RobotStatus?, current: RobotStatus) {
+    /// Valetudo keeps area and time of the last job in its current statistics; the status itself carries neither.
+    private func finishCleaning(robotId: UUID, robotName: String, segment: Bool) {
+        let rooms = NoticeHistoryStore(robotId: robotId).takeRooms()
+        let api = apis[robotId]
+        Task {
+            let statistics = (try? await api?.getCurrentStatistics()) ?? []
+            let entry = NoticeHistoryEntry.cleaningComplete(statistics: statistics, rooms: segment ? rooms : nil)
+            // The background check may have announced this job already.
+            if recordHistory(entry, for: robotId) {
+                notificationService.notifyCleaningComplete(robotName: robotName, area: entry.roundedSquareMeters)
+            }
+        }
+    }
+
+    private func checkDockComponents(robotId: UUID, robotName: String, previous: RobotStatus?, current: RobotStatus) {
         for component in current.newDockComponentProblems(since: previous) {
+            recordHistory(NoticeHistoryEntry(kind: .dockComponent, subjectType: component.type, value: component.value), for: robotId)
             notificationService.notifyDockComponent(robotName: robotName, component: component)
         }
     }
@@ -398,6 +462,12 @@ class RobotManager {
             let consumables = try await api.getConsumables()
             for consumable in consumables {
                 if consumable.remainingPercent < 15 {
+                    recordHistory(NoticeHistoryEntry(
+                        kind: .consumableLow,
+                        subjectType: consumable.type,
+                        subjectSubType: consumable.subType,
+                        percent: Int(consumable.remainingPercent)
+                    ), for: id)
                     notificationService.notifyConsumableLow(
                         robotName: robotName,
                         consumableName: consumable.displayName,
@@ -482,14 +552,6 @@ struct RobotStatus: Equatable {
 
     var statusFlag: String? {
         attributes.first { $0.__class == "StatusStateAttribute" }?.flag
-    }
-
-    var cleanedArea: Int? {
-        // Area in cm² from CurrentStatisticsAttribute
-        if let areaAttr = attributes.first(where: { $0.__class == "LatestCleanupStatisticsAttribute" && $0.type == "area" }) {
-            return areaAttr.value.flatMap { Int($0) }
-        }
-        return nil
     }
 
     // MARK: - Attachment States

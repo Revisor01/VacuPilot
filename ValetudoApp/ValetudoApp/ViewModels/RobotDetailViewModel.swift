@@ -152,6 +152,19 @@ final class RobotDetailViewModel {
         )
     }
 
+    /// What the app announced for this robot; never lights up the bell.
+    var noticeHistory: [NoticeHistoryEntry] {
+        robotManager.noticeHistory[robot.id] ?? []
+    }
+
+    func deleteHistoryEntry(_ entry: NoticeHistoryEntry) {
+        robotManager.deleteHistoryEntry(entry.id, for: robot.id)
+    }
+
+    func clearHistory() {
+        robotManager.clearHistory(for: robot.id)
+    }
+
     var newNoticeKind: RobotNotice.Kind? {
         NoticeSeenStore.newestKind(of: notices, seen: seenNoticeIds)
     }
@@ -416,6 +429,7 @@ final class RobotDetailViewModel {
         defer { isLoading = false }
         do {
             try await api.cleanSegments(ids: selectedSegments, iterations: selectedIterations, customOrder: selectedSegments.count > 1)
+            NoticeHistoryStore(robotId: robot.id).noteRoomsStarted(segments.names(for: selectedSegments))
             selectedSegments.removeAll()
             selectedIterations = 1
             await robotManager.refreshRobot(robot.id)
