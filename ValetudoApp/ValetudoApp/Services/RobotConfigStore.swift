@@ -18,10 +18,16 @@ enum RobotConfigStore {
         return configs
     }
 
-    // Read-only: migrating the legacy list is left to the app in the foreground.
+    // Read-only: migrating the legacy list is left to the app in the foreground; also used by the shortcuts.
     static func robotsForBackgroundCheck(defaults: UserDefaults = .standard,
                                          loadConfig: (UUID) -> RobotConfig? = KeychainStore.robotConfig(for:)) -> [RobotConfig] {
         let saved = savedRobots(defaults: defaults, loadConfig: loadConfig)
         return saved.isEmpty ? legacyRobots(defaults: defaults) : saved
+    }
+
+    static func robot(id: UUID,
+                      defaults: UserDefaults = .standard,
+                      loadConfig: (UUID) -> RobotConfig? = KeychainStore.robotConfig(for:)) -> RobotConfig? {
+        robotsForBackgroundCheck(defaults: defaults, loadConfig: loadConfig).first { $0.id == id }
     }
 }

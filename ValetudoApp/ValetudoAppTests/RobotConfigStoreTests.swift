@@ -56,4 +56,28 @@ final class RobotConfigStoreTests: XCTestCase {
     func testNothingSavedReturnsEmptyList() {
         XCTAssertEqual(RobotConfigStore.robotsForBackgroundCheck(defaults: defaults, loadConfig: { _ in nil }), [])
     }
+
+    // Shortcuts used to read only the legacy list, which the app deletes after moving robots to the Keychain.
+    func testShortcutFindsRobotAfterMigration() throws {
+        let staubi = RobotConfig(name: "Staubi", host: "robot-a.local")
+        try storeIDs([staubi.id])
+
+        let robot = RobotConfigStore.robot(id: staubi.id, defaults: defaults, loadConfig: { $0 == staubi.id ? staubi : nil })
+
+        XCTAssertEqual(robot, staubi)
+    }
+
+    func testShortcutFindsRobotInLegacyList() throws {
+        let legacy = RobotConfig(name: "Alt", host: "robot-c.local")
+        defaults.set(try JSONEncoder().encode([legacy]), forKey: RobotConfigStore.legacyKey)
+
+        XCTAssertEqual(RobotConfigStore.robot(id: legacy.id, defaults: defaults, loadConfig: { _ in nil })?.id, legacy.id)
+    }
+
+    func testShortcutUnknownRobotIsNil() throws {
+        let staubi = RobotConfig(name: "Staubi", host: "robot-a.local")
+        try storeIDs([staubi.id])
+
+        XCTAssertNil(RobotConfigStore.robot(id: UUID(), defaults: defaults, loadConfig: { $0 == staubi.id ? staubi : nil }))
+    }
 }

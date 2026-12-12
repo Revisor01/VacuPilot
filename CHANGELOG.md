@@ -25,6 +25,7 @@ dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/).
 - Wechselt der Roboter in kurzer Folge zwischen Fehler und Pause, kommt für denselben Fehler nur noch eine Benachrichtigung; eine genauere Meldung ersetzt eine vorherige ohne Angaben.
 
 ### Behoben
+- Die Kurzbefehle und Siri-Befehle (Roboter starten, stoppen, pausieren, nach Hause schicken, Räume reinigen, zu Ort fahren) fanden nach dem Umzug der Zugangsdaten keinen Roboter mehr; sie lesen die Roboter jetzt am selben Ort wie die App.
 - Beim Wechsel zwischen WLAN und Mobilfunk blieb die Roboteransicht auf dem alten Stand, bis man sie verließ; die App verbindet sich jetzt nach jedem Netzwechsel sofort neu und zeigt die genutzte Adresse richtig an.
 - Bei geschlossener App kamen keine Benachrichtigungen, weil die Prüfung im Hintergrund die gespeicherten Roboter nicht fand; sie liest die Roboter jetzt am selben Ort wie die App und kommt auch bei gesperrtem Gerät an die Zugangsdaten.
 - Nach einer Reinigung kam die Meldung „Reinigung abgeschlossen“ bei laufender App teils doppelt; jede Reinigung wird jetzt genau einmal gemeldet, sobald der Roboter wieder an der Station ist oder steht, und nicht beim Zwischenladen mitten in einer Reinigung.
