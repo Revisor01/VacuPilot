@@ -106,6 +106,10 @@
 		F9183FE4D3062C00455D8123 /* ConsumablesPreviewSectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 994A51986573E27C730AB9FD /* ConsumablesPreviewSectionView.swift */; };
 		FB8C5E78715AEBEF5B4A7BE4 /* MapCacheServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 512D53EA1BD64BF36BFAA74A /* MapCacheServiceTests.swift */; };
 		FFECCF69B6C0CE99DDF1E747 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A85C9582AEC53718BC544A5F /* SettingsView.swift */; };
+		BFDAB0F4A2DC8DB2CA47253B /* Credits.swift in Sources */ = {isa = PBXBuildFile; fileRef = E006760200A4084F30E81E43 /* Credits.swift */; };
+		94AD16F311E72B9E38B46519 /* CreditsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FF769A257B201E9C2951C7C /* CreditsView.swift */; };
+		DA7F3354A04FF25AED8390C3 /* CreditsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96189F82AE3872F4C974EAFE /* CreditsTests.swift */; };
+		11660F8CCE19810258ACAAB8 /* LICENSE in Resources */ = {isa = PBXBuildFile; fileRef = AB2A25D1D693026344C823A1 /* LICENSE */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -221,6 +225,10 @@
 		F82E74EF0C796AB55893BA3C /* WifiSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WifiSettingsView.swift; sourceTree = "<group>"; };
 		F893E9F6A5B785C70CE83CED /* QuirksView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuirksView.swift; sourceTree = "<group>"; };
 		F9841E9A11C0D78ACE274994 /* SSEConnectionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSEConnectionManager.swift; sourceTree = "<group>"; };
+		E006760200A4084F30E81E43 /* Credits.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Credits.swift; sourceTree = "<group>"; };
+		5FF769A257B201E9C2951C7C /* CreditsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreditsView.swift; sourceTree = "<group>"; };
+		96189F82AE3872F4C974EAFE /* CreditsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreditsTests.swift; sourceTree = "<group>"; };
+		AB2A25D1D693026344C823A1 /* LICENSE */ = {isa = PBXFileReference; lastKnownFileType = text; name = LICENSE; path = ../LICENSE; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -248,6 +256,7 @@
 			children = (
 				C3BEF0FC2A1B164BA6099BBC /* AddRobotView.swift */,
 				F24988119F831BB0A8B779FA /* ConsumablesView.swift */,
+				5FF769A257B201E9C2951C7C /* CreditsView.swift */,
 				F59ACF682660288ABD2AB9E7 /* DoNotDisturbView.swift */,
 				172B1FB7678A953A4655A3EE /* IntensityControlView.swift */,
 				8B35122CA897ECE8B3B52014 /* ManualControlView.swift */,
@@ -324,6 +333,7 @@
 			children = (
 				0E61845B1FBBABA715253E03 /* ValetudoApp */,
 				DF83A2C88499866699E76EA9 /* ValetudoAppTests */,
+				AB2A25D1D693026344C823A1 /* LICENSE */,
 				5A0E541CC39DC062D0BDC717 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -372,6 +382,7 @@
 			isa = PBXGroup;
 			children = (
 				B313EE35A432692658D58220 /* Consumable.swift */,
+				E006760200A4084F30E81E43 /* Credits.swift */,
 				E69BAB34C07120E0EF349A3C /* DockComponent.swift */,
 				1B5589AF6019A8A237268523 /* RobotConfig.swift */,
 				63D4C75CE66246A989141676 /* RobotError.swift */,
@@ -396,6 +407,7 @@
 			isa = PBXGroup;
 			children = (
 				D19BECB7EAC228CACDE27D45 /* ConsumableTests.swift */,
+				96189F82AE3872F4C974EAFE /* CreditsTests.swift */,
 				F575C49F2960CF0FD67A2F03 /* DockComponentTests.swift */,
 				1D435714904E7C6192E0587D /* EndpointSelectorTests.swift */,
 				BCE921E60BD9F79954651D7F /* FeedbackAsksTests.swift */,
@@ -520,6 +532,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				7DA66DFFA501849A09C40000 /* Localizable.xcstrings in Resources */,
+				11660F8CCE19810258ACAAB8 /* LICENSE in Resources */,
 				F2D7F5F352FF21219AB2EEC4 /* Media.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -535,6 +548,7 @@
 				DF88E04138C5EEED7EE5B2DA /* DockComponentTests.swift in Sources */,
 				917714F6E87C37D7D8407513 /* EndpointSelectorTests.swift in Sources */,
 				C03695D8DB35192738E9FB6D /* FeedbackAsksTests.swift in Sources */,
+				DA7F3354A04FF25AED8390C3 /* CreditsTests.swift in Sources */,
 				1F0534502B3DB53D433509DD /* KeychainStoreTests.swift in Sources */,
 				FB8C5E78715AEBEF5B4A7BE4 /* MapCacheServiceTests.swift in Sources */,
 				8F6D7422E6348F6AF68FADD7 /* MapGeometryTests.swift in Sources */,
@@ -564,6 +578,8 @@
 				9D838AA7BAF39BAFAFD9DA5E /* CleanRouteSectionView.swift in Sources */,
 				5BC9FCF8C32F80990A5AAAA2 /* Constants.swift in Sources */,
 				4F1CBBF41038293EA0F80B16 /* Consumable.swift in Sources */,
+				94AD16F311E72B9E38B46519 /* CreditsView.swift in Sources */,
+				BFDAB0F4A2DC8DB2CA47253B /* Credits.swift in Sources */,
 				F9183FE4D3062C00455D8123 /* ConsumablesPreviewSectionView.swift in Sources */,
 				EF03FC536C8B10A814C55E48 /* ConsumablesView.swift in Sources */,
 				6FD4E58AD099B5D5DEC67AA2 /* ContentView.swift in Sources */,

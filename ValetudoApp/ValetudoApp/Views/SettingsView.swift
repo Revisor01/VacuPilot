@@ -146,6 +146,12 @@ struct SettingsView: View {
                             }
                         }
                     }
+
+                    NavigationLink {
+                        CreditsView()
+                    } label: {
+                        Label(String(localized: "credits.title"), systemImage: "doc.text")
+                    }
                 } header: {
                     Text("settings.about")
                 } footer: {
