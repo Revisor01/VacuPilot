@@ -7,6 +7,7 @@ which newer firmware features the app does not cover.
 
 | VacuPilot | Build | Date | Minimum | Tested against | Evidence |
 |---|---|---|---|---|---|
+| 1.1.6 | 131 | 2026-12-16 | 2024.06.0 | 2026.12.0 (source) | Device test of the changes by the author; API comparison 2026.10.0 → 2026.12.0 |
 | 1.1.5 | 123 | 2026-11-17 | 2024.06.0 | 2026.10.0 (source) | No device test; no firmware-related change (update hint, station row layout) |
 | 1.1.4 | 122 | 2026-11-01 | 2024.06.0 | 2026.10.0 (source) | No device test; dock component states against unit tests |
 | 1.1.3 | 108 | 2026-10-24 | 2024.06.0 | 2026.10.0 (source) | No device test; carpet id as a number (Midea) against unit tests and the simulated robot |

@@ -10,7 +10,7 @@ dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/).
 > (v2.0.0–v4.0.1) sind keine ausgelieferten Versionen — sie sind unten den
 > jeweiligen Store-Builds zugeordnet.
 
-## [Unreleased] - 1.1.6
+## [1.1.6] - 2026-12-16
 
 ### Hinzugefügt
 - Meldet ein Roboter einen Fehler, nennen Roboterliste und Roboteransicht jetzt die konkrete Ursache statt nur „Fehler“, mit einer verständlichen Erklärung, was zu tun ist; die Farbe zeigt, wie ernst es ist, und die Originalmeldung des Roboters steht klein darunter.
@@ -224,7 +224,8 @@ REST-API v2 — ohne Cloud, ohne Tracking, ohne Konto.
 - App auf iPhone-only umgestellt; `ITSAppUsesNonExemptEncryption` in
   `project.yml` verankert.
 
-[Unreleased]: https://github.com/Revisor01/VacuPilot/compare/1.1.5...HEAD
+[Unreleased]: https://github.com/Revisor01/VacuPilot/compare/1.1.6...HEAD
+[1.1.6]: https://github.com/Revisor01/VacuPilot/releases/tag/1.1.6
 [1.1.5]: https://github.com/Revisor01/VacuPilot/releases/tag/1.1.5
 [1.1.4]: https://github.com/Revisor01/VacuPilot/releases/tag/1.1.4
 [1.1.3]: https://github.com/Revisor01/VacuPilot/releases/tag/1.1.3
