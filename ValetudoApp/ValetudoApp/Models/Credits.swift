@@ -16,8 +16,6 @@ enum Credits {
 
     static let copyright = "© 2025–2026 Simon Luthe"
     static let licenseName = "GNU Affero General Public License v3.0"
-    static let contributorName = "Juli-L"
-    static let contributorURL = URL(string: "https://github.com/Juli-L")!
     static let sourceURL = URL(string: Constants.appGithubUrl)!
 
     static func licenseText(in bundle: Bundle = .main) -> String? {

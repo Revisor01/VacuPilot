@@ -38,14 +38,6 @@ struct CreditsView: View {
                 Text(String(localized: "credits.no_libraries"))
             } header: {
                 Text(String(localized: "credits.libraries"))
-            }
-
-            Section {
-                Link(destination: Credits.contributorURL) {
-                    LabeledContent(Credits.contributorName, value: String(localized: "credits.contribution_map"))
-                }
-            } header: {
-                Text(String(localized: "credits.contributors"))
             } footer: {
                 Text(String(localized: "settings.license_footer"))
                     .padding(.top, 16)

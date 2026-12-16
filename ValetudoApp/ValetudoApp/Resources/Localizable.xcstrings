@@ -1451,50 +1451,6 @@
         }
       }
     },
-    "credits.contribution_map": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Karte auf Midea-Robotern"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Map on Midea robots"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Carte sur les robots Midea"
-          }
-        }
-      }
-    },
-    "credits.contributors": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mitgewirkt"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Contributors"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Contributions"
-          }
-        }
-      }
-    },
     "credits.images": {
       "localizations": {
         "de": {
