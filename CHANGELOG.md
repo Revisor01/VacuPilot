@@ -18,6 +18,7 @@ dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/).
 - In der Roboteransicht sammelt eine Glocke oben rechts alle Meldungen des Roboters an einem Ort: Fehler mit Erklärung und Abhilfe, fast leere Verbrauchsteile, Stationsteile, offene Ereignisse und Firmware-Updates. Ein Punkt an der Glocke zeigt, dass etwas neu ist: rot für Fehler, orange für Warnungen, blau für Updates. Ereignisse lassen sich dort als erledigt markieren, ein Update lässt sich direkt starten.
 - Die Meldungsglocke zeigt unter den offenen Meldungen einen Verlauf dessen, was die App gemeldet hat: „Reinigung abgeschlossen“ mit Fläche, Dauer und, wenn die Räume in der App gestartet wurden, den gereinigten Räumen, dazu Fehler, Festfahren, Station und Verbrauchsteile. Der Verlauf bleibt bis zu 14 Tage oder 50 Einträge auf dem Gerät, lässt sich einzeln oder ganz löschen und färbt den Punkt an der Glocke nicht ein.
 - In den Einstellungen führt „Rezension schreiben“ direkt zur Bewertungsseite von VacuPilot im App Store.
+- In den Einstellungen unter „Über“ gibt es die Seite „Bildnachweise und Lizenzen“ mit dem vollständigen Lizenztext, auch ohne Internet lesbar.
 
 ### Geändert
 - Statt der einmaligen Erinnerung bittet VacuPilot jetzt bei jeder fünften Öffnung abwechselnd um Unterstützung oder um eine Bewertung, nur in der Roboterliste und nie mitten in Karte oder Fernsteuerung; wer schon unterstützt hat, wird nur noch um eine Bewertung gebeten.
